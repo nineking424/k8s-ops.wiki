@@ -132,6 +132,6 @@ docker compose run --rm -e CHECK_INTERVAL=1 -e DRY_RUN=1 pve-watchdog \
 
 - **알림 없음** — 현재 stdout 로그뿐. power cycle 발동 시 Discord 등 알림이 필요하면 `watchdog.py`의 `POWER CYCLING ...` 로그 지점에 훅을 추가한다.
 - **감시자 SPOF** — 맥(또는 Docker Desktop)이 죽으면 워치독도 멈춘다. 상시 가동 맥이라 우선순위는 낮음 — 필요 시 pve-main에 보조 워치독을 두어 상호 감시.
-- 권위 있는 사본은 저장소의 `pve-watchdog/` 폴더(`README.md` / `watchdog.py` / `docker-compose.yml`). 본 페이지는 그 README를 위키로 재구성한 것이다.
+- 권위 있는 사본은 저장소의 [`pve-watchdog/` 폴더](https://github.com/nineking424/k8s-ops/tree/main/pve-watchdog)(`README.md` / `watchdog.py` / `docker-compose.yml`). 본 페이지는 그 README를 위키로 재구성한 것이다.
 
 클러스터 전체 그림에서의 위치는 [Components](Components#클러스터-외-인프라-컴포넌트) 참고.
