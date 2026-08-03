@@ -20,8 +20,10 @@
 - [ingress-nginx](Components-Ingress-NGINX)
 - [kube-prometheus-stack](Components-Kube-Prometheus-Stack)
 
-**노드 · 인프라**
+**노드 프로비저닝**
 - [node-management](Components-Node-Management)
+
+**클러스터 외 운영도구**
 - [pve-watchdog](Components-PVE-Watchdog)
 
 **운영**

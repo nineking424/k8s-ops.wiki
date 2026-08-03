@@ -1,5 +1,7 @@
 새 클러스터-레벨 컴포넌트(StorageClass, Operator, 차트)를 본 프로젝트에 올릴 때의 표준 흐름 — 처음 한 번 따라 해보는 사람 기준의 단계별 경로다. 폴더 컨벤션의 깊은 컨텍스트는 [컴포넌트 추가 컨벤션](Developer-Contributing), 시크릿 처리는 [시크릿 처리](Developer-Secrets) 참고.
 
+여기서 다루는 것은 **클러스터 안에서 도는 Helm 컴포넌트**다. 노드 프로비저닝(`node-management/`)이나 클러스터 외 운영도구(`pve-watchdog/`)는 이 흐름을 타지 않는다 — 세 범주의 구분은 [컴포넌트](Components).
+
 ## 폴더 컨벤션
 
 본 프로젝트는 컴포넌트별로 평면 폴더를 둔다.
@@ -8,8 +10,7 @@
 <component>/
 ├── README.md           # 무엇 / 왜 / 의존 / 설치 / 검증 / 트러블슈팅 / 제거
 ├── install.sh          # helm upgrade --install 또는 kubectl apply 단일 진입점
-├── values.template.yaml # (Helm) 시크릿 placeholder만 박혀 있는 Git 추적 템플릿
-├── values.yaml         # (Helm) 실제 값. 시크릿 들어가면 .gitignore
+├── values.yaml         # (Helm) helm이 실제로 먹는 값. Git 추적 대상
 └── *.yaml              # 추가 매니페스트 (IPAddressPool, Issuer, Secret 등)
 ```
 
@@ -41,9 +42,11 @@ README 절 순서: **무엇 / 왜** → **설치** → **핵심 설정** → **�
 
 기존 `metallb/install.sh`와 `kube-prometheus-stack/install.sh`가 PSA `privileged` 라벨을 자동으로 박는 패턴을 참고.
 
-### 3. values.template.yaml ↔ values.yaml 분리
+### 3. values.yaml 작성
 
-시크릿이 들어가면 `values.yaml`을 `.gitignore`하고 `values.template.yaml`에 placeholder(`<DOCKERHUB_TOKEN>`, `<CLOUDFLARE_API_TOKEN>` 등)만 두고 커밋. 자세한 정책은 [시크릿 처리](Developer-Secrets).
+`values.yaml` 하나만 만들어 그대로 커밋한다 — helm이 먹는 파일이 곧 형상관리 대상이다. 과거의 `values.template.yaml` 분리 컨벤션은 폐기됐으니 템플릿 사본을 새로 만들지 않는다.
+
+시크릿이 실제로 들어가는 컴포넌트라면 그때 그 파일만 `.gitignore`에 명시하거나 sealed-secrets / SOPS를 검토한다. 자세한 정책은 [시크릿 처리](Developer-Secrets).
 
 ### 4. README의 검증 체크리스트
 

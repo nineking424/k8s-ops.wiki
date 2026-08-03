@@ -28,7 +28,7 @@
 
 **Image Factory** — Talos가 운영하는 [factory.talos.dev](https://factory.talos.dev/) 서비스. 시스템 익스텐션(`siderolabs/qemu-guest-agent` 등)을 포함한 커스텀 이미지를 만들고 schematic ID를 발급. 본 클러스터의 ID는 `03-create-talos-vm.sh`의 `SCHEMATIC_ID` 변수에 박혀 있다.
 
-**pve-watchdog** — 상시 가동 맥의 Docker 컨테이너가 `pve`를 TCP 헬스체크하고, 무응답 20분이면 Tapo P110 스마트플러그로 power cycle(OFF 60초) + WoL을 걸어 자동 복구하는 외부 워치독. 쿨다운 30분, 일일 최대 3회. 상세는 [PVE Watchdog](Components-PVE-Watchdog).
+**pve-watchdog** — 클러스터 외 운영도구. 상시 가동 맥의 Docker 컨테이너가 `pve`를 TCP 헬스체크하고, 무응답 20분이면 Tapo P110 스마트플러그로 power cycle(OFF 60초) + WoL을 걸어 자동 복구하는 외부 워치독. 쿨다운 30분, 일일 최대 3회. 상세는 [PVE Watchdog](Components-PVE-Watchdog).
 
 ## 네트워크
 
@@ -62,7 +62,9 @@
 
 **01 / 02 / 03** — `node-management/0{1,2,3}-*.sh` 세 부트스트랩 스크립트의 약어. 01은 시크릿 발급(절대 재실행 금지), 02는 base snippets 배치(멱등), 03은 노드별 VM 생성.
 
-**values.template.yaml** — Helm `values.yaml`의 시크릿 placeholder 버전. Git 추적 대상. 실제 시크릿이 박힌 `values.yaml`은 `.gitignore`. 자세한 정책은 [시크릿 처리](Developer-Secrets).
+**values.yaml** — 컴포넌트 폴더의 Helm values. helm이 실제로 먹는 파일이자 Git 추적 대상 — 하나뿐이다. 과거의 `values.template.yaml` 분리 컨벤션은 폐기됐다(5쌍 전부 내용 동일, 시크릿 0개). 자세한 정책은 [시크릿 처리](Developer-Secrets).
+
+**컴포넌트 / 노드 프로비저닝 / 클러스터 외 운영도구** — 본 저장소가 다루는 세 범주. **컴포넌트**는 클러스터 안에서 도는 Helm 배포물 5종(`install.sh` + `values.yaml` 컨벤션이 적용되는 유일한 범주), **노드 프로비저닝**은 PVE 호스트에서 root로 도는 `node-management/`의 bash 3종, **클러스터 외 운영도구**는 맥 Docker에서 도는 `pve-watchdog/`(클러스터 자원이 아니라 `kubectl`에 보이지 않음). 구분은 [컴포넌트](Components).
 
 ## 의도적으로 하지 않은 것
 

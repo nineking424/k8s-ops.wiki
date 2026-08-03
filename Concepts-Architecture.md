@@ -35,7 +35,7 @@ flowchart TD
 - `ingress-nginx`는 MetalLB의 LB IP에 의존.
 - `kube-prometheus-stack`은 NFS SC + Ingress의 두 전제를 모두 요구.
 - 외부 NPM은 클러스터 바깥의 사전 구성 — `*.k8s.stjeong.com` 와일드카드를 edge에서 TLS 종단한 뒤 HTTP로 forward. 본 프로젝트가 관리하지 않는다.
-- 호스트 레벨 가드로 [pve-watchdog](Components-PVE-Watchdog)가 있다 — 클러스터 안 컴포넌트가 아니라 그래프에는 없지만, `pve` 무응답 시 전원을 자동으로 껐다 켠다.
+- 호스트 레벨 가드로 [pve-watchdog](Components-PVE-Watchdog)가 있다 — 클러스터 컴포넌트가 아니라 맥 Docker에서 도는 클러스터 외 운영도구라 그래프에는 없지만, `pve` 무응답 시 전원을 자동으로 껐다 켠다.
 
 각 컴포넌트의 역할/한계는 [컴포넌트](Components)에서 한 페이지씩.
 

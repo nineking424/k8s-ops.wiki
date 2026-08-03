@@ -9,7 +9,7 @@ pve(HUANANZHI X99 보드)는 **자체 하드웨어 워치독으로 자가복구�
 
 2026-05-24 전신 프리즈가 **~5.75일 방치**된 근본 이유가 이것이다. 따라서 **pve 외부에서 전원을 끊는 것**만이 완전한 자가복구 수단이다.
 
-이 컴포넌트는 상시 가동 맥의 Docker 컨테이너에서 돌며 pve를 헬스체크하고, 장시간 무응답이면 **Tapo P110 스마트플러그("Main Rack", 192.168.150.226)** 로 power cycle 한다. 감시자를 **Proxmox 클러스터와 독립적인** 맥에 두어, pve뿐 아니라 다른 Proxmox 노드(pve-main 등)가 같이 죽어도 복구가 가능하다.
+이 운영도구는 클러스터 밖 — 상시 가동 맥의 Docker 컨테이너 — 에서 돌며 pve를 헬스체크하고, 장시간 무응답이면 **Tapo P110 스마트플러그("Main Rack", 192.168.150.226)** 로 power cycle 한다. 감시자를 **Proxmox 클러스터와 독립적인** 맥에 두어, pve뿐 아니라 다른 Proxmox 노드(pve-main 등)가 같이 죽어도 복구가 가능하다.
 
 **네트워크 전제.** Docker Desktop(맥) 컨테이너는 기본 bridge 네트워크에서 NAT로 LAN에 도달한다 — `pve:8006`, `pve:22`, `Tapo:80` 모두 컨테이너에서 OPEN 확인(2026-05-30). `network_mode: host`는 맥에선 의미가 다르므로 쓰지 않는다.
 
@@ -101,6 +101,8 @@ docker compose up -d --build   # 빌드 + 백그라운드 기동
 
 ## 운영
 
+클러스터 자원이 아니므로 `kubectl get pods -A`에 나타나지 않는다 — 상태를 보는 유일한 경로는 맥에서의 `docker compose`다.
+
 ```bash
 cd ~/workspace/k8s/k8s-ops/pve-watchdog
 docker compose logs -f pve-watchdog   # 동작 로그 (시작/down/복구/power cycle)
@@ -134,4 +136,4 @@ docker compose run --rm -e CHECK_INTERVAL=1 -e DRY_RUN=1 pve-watchdog \
 - **감시자 SPOF** — 맥(또는 Docker Desktop)이 죽으면 워치독도 멈춘다. 상시 가동 맥이라 우선순위는 낮음 — 필요 시 pve-main에 보조 워치독을 두어 상호 감시.
 - 권위 있는 사본은 저장소의 [`pve-watchdog/` 폴더](https://github.com/nineking424/k8s-ops/tree/main/pve-watchdog)(`README.md` / `watchdog.py` / `docker-compose.yml`). 본 페이지는 그 README를 위키로 재구성한 것이다.
 
-클러스터 전체 그림에서의 위치는 [Components](Components#클러스터-외-인프라-컴포넌트) 참고.
+클러스터 전체 그림에서의 위치는 [Components](Components#클러스터-외-운영도구) 참고.

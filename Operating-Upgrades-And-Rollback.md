@@ -48,7 +48,7 @@ Talos가 K8s 컴포넌트를 묶어서 다룬다. cp 한 대에 명령을 보내
 
 ## Helm 차트 업그레이드
 
-본 프로젝트의 클러스터 컴포넌트 5개는 모두 Helm으로 관리하고, 업그레이드 흐름은 동일하다 (pve-watchdog은 클러스터 밖 맥 Docker 컴포넌트라 helm 흐름과 무관). 현재 배포 버전(2026-07-12 `helm list -A` 실측):
+본 프로젝트의 클러스터 컴포넌트 5개는 모두 Helm으로 관리하고, 업그레이드 흐름은 동일하다 (pve-watchdog은 클러스터 외 운영도구 — 맥 Docker에서 돌아 helm 흐름과 무관하고, `docker compose up -d --build`로 갱신한다). 현재 배포 버전(2026-07-12 `helm list -A` 실측):
 
 | 컴포넌트 | 차트 버전 | namespace |
 |---|---|---|

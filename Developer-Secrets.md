@@ -1,25 +1,24 @@
-본 프로젝트의 시크릿 보관/적용 정책. 단일 운영자 환경 — 가장 단순한 분리부터 시작해 필요해지면 위로 옮긴다.
+본 프로젝트의 시크릿 보관/적용 정책. 단일 운영자 환경 — 가장 단순한 정책부터 시작해 필요해지면 위로 옮긴다.
 
-## 기본: template ↔ values 분리
+## 기본: values.yaml 하나만 둔다
 
 ```
 <component>/
-├── values.template.yaml   # placeholder만 박힌 Git 추적 템플릿
-├── values.yaml            # 실제 값 (시크릿이 박히면 .gitignore)
+├── values.yaml            # helm이 실제로 먹는 값. Git 추적 대상
 └── install.sh             # values.yaml을 -f로 helm에 전달
 ```
 
-`values.template.yaml`은 Git에 커밋, `values.yaml`은 시크릿이 들어가면 `.gitignore`. placeholder는 꺾쇠 표기로 — `<DOCKERHUB_TOKEN>`, `<CLOUDFLARE_API_TOKEN>` 등 — 운영자가 본 사본을 만들 때 어떤 값을 넣어야 하는지 즉시 알 수 있게.
+helm이 먹는 파일이 곧 형상관리 대상이다. `values.yaml` 하나만 두고 Git으로 추적한다.
+
+과거의 `values.template.yaml`(placeholder만 박힌 추적본) ↔ `values.yaml`(gitignore된 실제본) 분리는 **폐기했다**. 실측 근거: 5쌍 전부 바이트 단위로 동일했고, placeholder 0개, 시크릿 0개였다. Grafana admin 비밀번호조차 차트가 생성해 클러스터 안 Secret에 넣는다. 즉 분리가 지키는 것이 없으면서, Git이 추적하는 파일이 helm이 실제로 먹는 파일이 아니라는 모순만 만들고 있었다.
+
+시크릿이 실제로 필요한 컴포넌트가 생기면 **그때 그 컴포넌트만** 분리하거나 sealed-secrets / SOPS로 간다 — [향후 옵션](#향후-옵션) 참고. 전 컴포넌트에 선제적으로 컨벤션을 거는 방식으로는 돌아가지 않는다.
 
 ## .gitignore 패턴
 
-본 프로젝트의 루트 `.gitignore`는 전역 패턴 하나로 모든 `values.yaml`을 제외한다:
+전역 `**/values.yaml` 패턴은 제거됐다 — 컴포넌트의 `values.yaml`은 전부 Git에 올라간다. `.gitignore`에는 인증 파일(`talosconfig` / `kubeconfig`)과 실제 시크릿이 박히는 파일(예: `pve-watchdog/.env`)만 남는다.
 
-```
-**/values.yaml
-```
-
-시크릿 유무와 무관하게 `values.yaml`은 커밋하지 않고(컨벤션 통일 — 시크릿 없는 metrics-server도 동일), Git에는 `values.template.yaml`만 올라간다. 현재 helm 컴포넌트 5개 전부 template만 추적 중. 컴포넌트별 명시(`<component>/values.yaml`)나 `!<component>/values.yaml` 화이트리스트는 시크릿 없는 values를 커밋하고 싶어질 때 검토할 대안이지 현행 정책이 아니다.
+시크릿이 들어가는 values가 생기면 그때 그 파일만 컴포넌트별로 명시(`<component>/values.yaml`)해 제외한다. 전역 패턴으로 되돌리지 않는다 — 그러면 다시 "추적되는 파일 ≠ 적용되는 파일"이 된다.
 
 ## 클러스터 측 Secret 관리
 
@@ -30,7 +29,7 @@ kubectl get secret -n monitoring kube-prometheus-stack-grafana \
   -o jsonpath='{.data.admin-password}' | base64 -d; echo
 ```
 
-차트가 자동 생성하지 않는 Secret(예: 외부 API 토큰을 클러스터 워크로드에 주입)은 별도 매니페스트로 작성하고 `kubectl apply`로 박는다. 그 매니페스트는 Git 커밋 금지 — `values.yaml`과 동일한 .gitignore 정책.
+차트가 자동 생성하지 않는 Secret(예: 외부 API 토큰을 클러스터 워크로드에 주입)은 별도 매니페스트로 작성하고 `kubectl apply`로 박는다. 그 매니페스트는 Git 커밋 금지 — 그 파일만 `.gitignore`에 명시한다.
 
 ## 클러스터 전체 권한 인증 파일
 
@@ -54,9 +53,9 @@ kubectl get secret -n monitoring kube-prometheus-stack-grafana \
 | **external-secrets** | 외부 시크릿 저장소(Vault, AWS SM, 1Password 등)를 클러스터에 주입 | 이미 시크릿 저장소를 별도로 운영할 때 |
 | **SOPS** | 파일 암호화 (KMS 또는 age 키) | values.yaml 같은 파일을 암호화된 채 Git 커밋. helm-secrets와 결합. |
 
-현재는 단일 운영자 + helm 컴포넌트 5개라 template/values 분리만으로 충분. 도입 시점은 [컴포넌트 추가 컨벤션 § GitOps 도입](Developer-Contributing#gitops-도입-현재-안-함)과 같이 본다 — GitOps 도입과 시크릿 도구 일원화는 보통 같은 시점에 일어난다.
+현재는 단일 운영자 + helm 컴포넌트 5개이고 values에 시크릿이 하나도 없어 별도 도구가 필요 없다. 도입 시점은 [컴포넌트 추가 컨벤션 § GitOps 도입](Developer-Contributing#gitops-도입-현재-안-함)과 같이 본다 — GitOps 도입과 시크릿 도구 일원화는 보통 같은 시점에 일어난다.
 
 ## 알려진 한계
 
 - **현재는 시크릿 회전 정책 없음** — 차트가 자동 생성한 Grafana admin-password 등은 helm uninstall/install 사이에서만 회전된다. 정기 회전이 필요해지면 별도 절차를 만든다.
-- **values.yaml의 우발적 커밋 방지 기제는 .gitignore뿐** — pre-commit hook 등 추가 가드는 없음. 단일 운영자 환경에서 충분하다는 가정. `git status`로 커밋 직전 확인 습관이 마지막 방어선.
+- **values.yaml에 시크릿을 넣지 않는 것은 규율에 의존한다** — `values.yaml`이 Git 추적 대상이므로, 시크릿을 적어 넣으면 그대로 커밋된다. pre-commit hook 등 자동 가드는 없음. 단일 운영자 환경에서 충분하다는 가정이고, `git diff`로 커밋 직전 확인하는 습관이 마지막 방어선.

@@ -1,13 +1,14 @@
 새 클러스터-레벨 컴포넌트를 도입할 때 따라야 하는 폴더 골격과 규약. 표준 진입점은 [새 컴포넌트 도입](Getting-Started-Adding-A-Component), 본 페이지는 그 깊은 배경이다.
 
+본 컨벤션은 **클러스터 안에서 도는 Helm 컴포넌트에만** 적용된다. `node-management/`(노드 프로비저닝)와 `pve-watchdog/`(클러스터 외 운영도구)는 실행 위치도 배포 방식도 달라 이 골격을 따르지 않는다 — 세 범주의 구분은 [컴포넌트](Components).
+
 ## 폴더 골격
 
 ```
 <component>/
 ├── README.md            # 무엇 / 왜 / 의존 / 설치 / 검증 / 트러블슈팅 / 제거
 ├── install.sh           # 단일 진입점. helm upgrade --install 또는 kubectl apply 한 번에 끝나야 함
-├── values.template.yaml # (Helm) 시크릿 placeholder만 박힌 Git 추적 템플릿
-├── values.yaml          # (Helm) 실제 값. 시크릿이 들어가면 .gitignore
+├── values.yaml          # (Helm) helm이 실제로 먹는 값. Git 추적 대상
 └── *.yaml               # 추가 매니페스트 (Issuer, IPAddressPool, StorageClass, Secret 등)
 ```
 
@@ -33,8 +34,9 @@
 
 기본 원칙은 [시크릿 처리](Developer-Secrets)에 있다. 핵심:
 
-- `values.template.yaml` (placeholder만, Git 추적) ↔ `values.yaml` (실제, `.gitignore`).
-- `install.sh` 상단에서 두 파일이 어긋날 때 경고하면 좋다 (기존 컴포넌트 중 일부만 그렇게 함 — 새로 추가하는 컴포넌트에서는 권장).
+- `values.yaml` 하나만 두고 Git으로 추적한다. helm이 먹는 파일이 곧 형상관리 대상이다.
+- `values.template.yaml` 분리 컨벤션은 폐기됐다 — 5쌍 전부 내용이 동일하고 시크릿이 0개라 지키는 것이 없었다. `install.sh`의 "template과 values가 어긋나면 WARN" 블록도 함께 제거됐다.
+- 시크릿이 실제로 필요한 컴포넌트가 생기면 **그때 그 컴포넌트만** 분리하거나 sealed-secrets / SOPS로 간다.
 
 ## 네임스페이스 / CRD / 충돌
 

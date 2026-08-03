@@ -54,7 +54,7 @@ ssh pve "talosctl --talosconfig ~/talos-cluster/_out/talosconfig --nodes 192.168
   etcd snapshot ~/talos-backups/etcd-\$(date +%Y%m%d-%H%M%S).db"
 ```
 
-자주 쓰는 절차의 권위 있는 사본은 [노드 관리 가이드](https://github.com/nineking424/k8s-ops/blob/main/node-management/node-management-guide.md)이고, 위키 쪽 요약은 [node-management 컴포넌트 페이지](Components-Node-Management). cluster endpoint(`192.168.2.100`)로 명령을 보내면 VIP 보유 cp가 받는다 — 보유자가 바뀌어도 명령이 유지됨.
+자주 쓰는 절차의 권위 있는 사본은 [노드 관리 가이드](https://github.com/nineking424/k8s-ops/blob/main/node-management/node-management-guide.md)이고, 위키 쪽 요약은 [node-management 페이지](Components-Node-Management). cluster endpoint(`192.168.2.100`)로 명령을 보내면 VIP 보유 cp가 받는다 — 보유자가 바뀌어도 명령이 유지됨.
 
 ## 외부 노출 호스트 매핑
 
