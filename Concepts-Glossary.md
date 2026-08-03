@@ -1,5 +1,7 @@
 본 문서가 영어 그대로 쓰는 용어와 그 정의. 코드/대시보드에서 grep할 때 한국어로 번역하지 않은 채 그대로 등장한다.
 
+저장소 측 용어의 권위 있는 사본은 [`CONTEXT.md`](https://github.com/nineking424/k8s-ops/blob/main/CONTEXT.md) — 호스트 이름(`pve` / `pve-main` / `pve-mini` / `nkmini`), VIP와 LB IP, 컴포넌트의 세 범주처럼 혼동이 실제 사고로 이어졌던 축들이 거기 정리돼 있다. 본 페이지는 위키를 읽는 흐름에서 필요한 만큼만 반복한다.
+
 ## 클러스터 / 노드
 
 **Talos** — Linux 배포판이 아니라 Kubernetes 전용으로 만들어진 minimal OS. 컨테이너 외에는 SSH도, shell도 없고 모든 관리는 `talosctl`로 한다. 본 클러스터는 `v1.13.0`.
