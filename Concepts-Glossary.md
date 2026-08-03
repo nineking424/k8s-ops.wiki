@@ -30,7 +30,7 @@
 
 **Image Factory** — Talos가 운영하는 [factory.talos.dev](https://factory.talos.dev/) 서비스. 시스템 익스텐션(`siderolabs/qemu-guest-agent` 등)을 포함한 커스텀 이미지를 만들고 schematic ID를 발급. 본 클러스터의 ID는 `03-create-talos-vm.sh`의 `SCHEMATIC_ID` 변수에 박혀 있다.
 
-**pve-watchdog** — 클러스터 외 운영도구. 상시 가동 맥의 Docker 컨테이너가 `pve`를 TCP 헬스체크하고, 무응답 20분이면 Tapo P110 스마트플러그로 power cycle(OFF 60초) + WoL을 걸어 자동 복구하는 외부 워치독. 쿨다운 30분, 일일 최대 3회. 상세는 [PVE Watchdog](Components-PVE-Watchdog).
+**pve-watchdog** — 클러스터 외 운영도구. 상시 가동 맥 `nkmini`(192.168.1.7, `k8s-ops` 저장소가 놓인 로컬 맥)의 Docker 컨테이너가 `pve`를 TCP 헬스체크하고, 무응답 20분이면 Tapo P110 스마트플러그로 power cycle(OFF 60초) + WoL을 걸어 자동 복구하는 외부 워치독. 쿨다운 30분, 일일 최대 3회. 상세는 [PVE Watchdog](Components-PVE-Watchdog).
 
 ## 네트워크
 

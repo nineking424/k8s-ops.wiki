@@ -10,7 +10,7 @@
 curl -sk --max-time 3 https://192.168.2.100:6443/livez && echo OK || echo DOWN
 ```
 
-`OK`이면 정상 — 클라이언트 측 문제(인증서/네트워크). 활성 context가 `talos-tunnel`이면 `nkmini`(192.168.1.7) 경유 SSH 터널이 끊긴 경우가 여기 해당한다(`kubectl config current-context`로 확인 — [일상 접근 패턴](Getting-Started-Daily-Access)). `DOWN`이 30초 이상 지속되면 VIP fail-over로 설명되지 않는 상황.
+`OK`이면 정상 — 클라이언트 측 문제(인증서/네트워크). 활성 context가 `talos-tunnel`이면 로컬 맥 `nkmini`(192.168.1.7)의 상시 SSH 터널이 끊긴 경우가 여기 해당한다(`kubectl config current-context`로 확인 — [일상 접근 패턴](Getting-Started-Daily-Access)). `DOWN`이 30초 이상 지속되면 VIP fail-over로 설명되지 않는 상황.
 
 **조치.** 수 초 안에 자연 복구되면 무시. 30초 이상 끊기면 cp 도달성과 etcd 멤버 상태를 [런북 §1](Operating-Runbook#1-etcd-쿼럼-손실-진단)으로 확인.
 

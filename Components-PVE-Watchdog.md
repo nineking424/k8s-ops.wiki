@@ -1,4 +1,4 @@
-Proxmox 호스트 `pve`(192.168.1.3)가 커널 hard hang으로 멈춰도 사람 없이 복구되도록, 클러스터 밖 — 상시 가동 맥의 Docker 컨테이너 — 에서 pve를 감시하고 장시간 무응답이면 Tapo 스마트플러그로 전원을 껐다 켠다.
+Proxmox 호스트 `pve`(192.168.1.3)가 커널 hard hang으로 멈춰도 사람 없이 복구되도록, 클러스터 밖 — 상시 가동 맥 `nkmini`(192.168.1.7)의 Docker 컨테이너 — 에서 pve를 감시하고 장시간 무응답이면 Tapo 스마트플러그로 전원을 껐다 켠다. `nkmini`는 원격 어딘가가 아니라 **`k8s-ops` 저장소가 놓인 로컬 맥 자신**이다 — 워치독 상태는 그 맥에서 바로 본다.
 
 ## 무엇을 / 왜
 
@@ -9,7 +9,7 @@ pve(HUANANZHI X99 보드)는 **자체 하드웨어 워치독으로 자가복구�
 
 2026-05-24 전신 프리즈가 **~5.75일 방치**된 근본 이유가 이것이다. 따라서 **pve 외부에서 전원을 끊는 것**만이 완전한 자가복구 수단이다.
 
-이 운영도구는 클러스터 밖 — 상시 가동 맥의 Docker 컨테이너 — 에서 돌며 pve를 헬스체크하고, 장시간 무응답이면 **Tapo P110 스마트플러그("Main Rack", 192.168.150.226)** 로 power cycle 한다. 감시자를 **Proxmox 클러스터와 독립적인** 맥에 두어, pve뿐 아니라 다른 Proxmox 노드(pve-main 등)가 같이 죽어도 복구가 가능하다.
+이 운영도구는 클러스터 밖 — **`nkmini`(192.168.1.7), `k8s-ops` 저장소가 놓인 그 맥** — 의 Docker 컨테이너에서 돌며 pve를 헬스체크하고, 장시간 무응답이면 **Tapo P110 스마트플러그("Main Rack", 192.168.150.226)** 로 power cycle 한다. 감시자를 **Proxmox 클러스터와 독립적인** 맥에 두어, pve뿐 아니라 다른 Proxmox 노드(pve-main 등)가 같이 죽어도 복구가 가능하다.
 
 **네트워크 전제.** Docker Desktop(맥) 컨테이너는 기본 bridge 네트워크에서 NAT로 LAN에 도달한다 — `pve:8006`, `pve:22`, `Tapo:80` 모두 컨테이너에서 OPEN 확인(2026-05-30). `network_mode: host`는 맥에선 의미가 다르므로 쓰지 않는다.
 
@@ -101,7 +101,7 @@ docker compose up -d --build   # 빌드 + 백그라운드 기동
 
 ## 운영
 
-클러스터 자원이 아니므로 `kubectl get pods -A`에 나타나지 않는다 — 상태를 보는 유일한 경로는 맥에서의 `docker compose`다.
+클러스터 자원이 아니므로 `kubectl get pods -A`에 나타나지 않는다 — 상태를 보는 유일한 경로는 `nkmini`(= 저장소가 놓인 로컬 맥)에서의 `docker compose`다.
 
 ```bash
 cd ~/workspace/k8s/k8s-ops/pve-watchdog
@@ -112,6 +112,29 @@ docker compose down                   # 중지/제거
 ```
 
 power cycle이 발동하면 로그에 `POWER CYCLING pve via Tapo (off -> 60s -> on)` → `power cycle command sent OK`가 남는다. 일일 한도에 걸리면 `DAILY LIMIT hit ... manual intervention needed` — 이 로그가 보이면 하드웨어 고장을 의심하고 직접 개입한다.
+
+## 생존 확인
+
+워치독이 멈춰 있으면 **그동안 pve에는 자가복구 수단이 하나도 없다** — iTCO는 BIOS NO_REBOOT 봉인으로 실제 리셋을 못 하고, softdog은 커널 hard hang에 무력하기 때문이다. 게다가 멈춰도 알리는 곳이 없으므로, "돌고 있는지"를 주기적으로 직접 확인한다.
+
+**1차 지표 — `data/state.json`의 mtime.** 정상이면 매 루프(`CHECK_INTERVAL`, 기본 120초)마다 갱신된다. pve가 alive인 경로에서도 `save_state()`를 부르기 때문에, 아무 일이 없어도 mtime은 계속 올라간다.
+
+```bash
+ls -l ~/workspace/k8s/k8s-ops/pve-watchdog/data/state.json
+```
+
+mtime이 **2분 이내**면 정상. 몇 시간·며칠 전에 멈춰 있으면 그 시점부터 워치독이 죽어 있던 것이다.
+
+**2차 지표 — 컨테이너 상태.**
+
+```bash
+docker ps --filter name=pve-watchdog
+docker logs pve-watchdog
+```
+
+다만 Docker 데몬 자체가 행이면 `docker` 명령이 응답 없이 타임아웃해 아무 판정도 못 준다. 그래서 **판정은 항상 1차 지표를 먼저 본다** — 파일 mtime은 데몬 상태와 무관하게 읽힌다.
+
+**멈춰 있으면.** Docker Desktop을 재시작한 뒤 `docker compose up -d`로 컨테이너를 되살리고, `state.json`의 mtime이 다시 120초 주기로 갱신되는지 확인한다.
 
 ## 검증
 
@@ -133,7 +156,7 @@ docker compose run --rm -e CHECK_INTERVAL=1 -e DRY_RUN=1 pve-watchdog \
 ## 한계 / 향후
 
 - **알림 없음** — 현재 stdout 로그뿐. power cycle 발동 시 Discord 등 알림이 필요하면 `watchdog.py`의 `POWER CYCLING ...` 로그 지점에 훅을 추가한다.
-- **감시자 SPOF** — 맥(또는 Docker Desktop)이 죽으면 워치독도 멈춘다. 상시 가동 맥이라 우선순위는 낮음 — 필요 시 pve-main에 보조 워치독을 두어 상호 감시.
+- **감시자 SPOF** — `nkmini`(또는 그 위의 Docker Desktop)가 죽으면 워치독도 조용히 멈추고, 멈춘 사실을 알리는 경로가 없다. 그래서 [생존 확인](#생존-확인)의 mtime 점검이 실질적 방어선이다 — 필요 시 pve-main에 보조 워치독을 두어 상호 감시.
 - 권위 있는 사본은 저장소의 [`pve-watchdog/` 폴더](https://github.com/nineking424/k8s-ops/tree/main/pve-watchdog)(`README.md` / `watchdog.py` / `docker-compose.yml`). 본 페이지는 그 README를 위키로 재구성한 것이다.
 
 클러스터 전체 그림에서의 위치는 [Components](Components#클러스터-외-운영도구) 참고.

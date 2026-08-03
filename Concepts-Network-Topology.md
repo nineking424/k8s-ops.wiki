@@ -4,7 +4,7 @@
 
 | 대역 | 용도 | 출처 / 주체 | 비고 |
 |---|---|---|---|
-| `192.168.1.0/24` | 라우터 DHCP 풀 | 홈 라우터 | NAS `nknas`(192.168.1.4), Proxmox `pve`(192.168.1.3)·`pve-main`(192.168.1.6), 맥 `nkmini`(192.168.1.7 — kubectl SSH 터널 경유지) 등 정적 매핑. `pve-mini`(192.168.1.5)는 `nkmini`와 다른 장비이고 현재 클러스터와 무관 |
+| `192.168.1.0/24` | 라우터 DHCP 풀 | 홈 라우터 | NAS `nknas`(192.168.1.4), Proxmox `pve`(192.168.1.3)·`pve-main`(192.168.1.6), 맥 `nkmini`(192.168.1.7 — `k8s-ops` 저장소가 놓인 로컬 맥. kubectl SSH 터널과 [pve-watchdog](Components-PVE-Watchdog)가 여기서 돈다) 등 정적 매핑. `pve-mini`(192.168.1.5)는 `nkmini`와 다른 장비이고 현재 클러스터와 무관 |
 | `192.168.2.0/24` | Talos 노드 IP (cp + wk) | 03 스크립트가 노드별 user.yaml에 박음 | cp 3 (`.106` `.107` `.108`) + wk 3 (`.111` `.112` `.113`) |
 | **`192.168.2.100`** | **cp VIP (cluster endpoint)** | Talos `vip.ip` | etcd leader election으로 cp 한 대가 보유 |
 | `192.168.3.0/24` | MetalLB IP 풀 (`home-pool`) | MetalLB IPAddressPool | Service `type=LoadBalancer`에 할당. ingress-nginx pin = `192.168.3.10` |

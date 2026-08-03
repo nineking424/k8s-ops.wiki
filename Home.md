@@ -9,7 +9,7 @@
 - **클러스터 컴포넌트 추가의 표준 폴더 골격** — `<component>/` 하나에 `install.sh`/`values.yaml`/`README.md`가 같은 컨벤션으로 들어가, 운영자가 다른 컴포넌트로 옮겨가도 동일한 진입점을 쓴다.
 - **장애 대응의 진단 한 줄** — 새벽 3시에 `kubectl`/`talosctl`/`ssh pve` 한 줄을 어디서 보고 어떤 신호로 분기하는지 [트러블슈팅](Operating-Troubleshooting)과 번호로 참조 가능한 [런북](Operating-Runbook)에서 단일 경로로 정리.
 - **외부 노출 / TLS 책임 분리** — 외부 nginx proxy manager(NPM)가 `*.k8s.stjeong.com` 와일드카드 + edge TLS를 담당하므로 클러스터 측은 HTTP Ingress만 정의한다. cert-manager / DNS / TLS 설정 불필요 — 구조는 [외부 노출 모델](Concepts-External-Exposure).
-- **호스트 프리즈의 자동 복구** — pve 호스트는 하드웨어 워치독이 불능이라, 외부(상시 가동 맥)의 [pve-watchdog](Components-PVE-Watchdog)이 무응답을 감지해 스마트플러그로 power cycle 한다.
+- **호스트 프리즈의 자동 복구** — pve 호스트는 하드웨어 워치독이 불능이라, 외부(상시 가동 맥 `nkmini` = 저장소가 놓인 로컬 맥)의 [pve-watchdog](Components-PVE-Watchdog)이 무응답을 감지해 스마트플러그로 power cycle 한다. 조용히 멈출 수 있으므로 [생존 확인](Components-PVE-Watchdog#생존-확인)을 주기적으로 돌린다.
 
 ## 누가 쓰나
 

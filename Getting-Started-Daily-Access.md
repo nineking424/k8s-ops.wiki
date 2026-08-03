@@ -15,7 +15,7 @@
 | context | 서버 | 경로 |
 |---|---|---|
 | `admin@talos-homelab` | `https://192.168.2.100:6443` | cp VIP 직접 |
-| **`talos-tunnel`** (현재 활성) | `https://localhost:16443` | `nkmini`(192.168.1.7) 경유 상시 SSH 터널 — `ssh -L 16443:192.168.2.100:6443` |
+| **`talos-tunnel`** (현재 활성) | `https://localhost:16443` | 로컬 맥 `nkmini`(192.168.1.7)에서 상시 유지되는 SSH 터널 — `ssh -L 16443:192.168.2.100:6443` |
 
 LAN 안에서는 둘 다 동작해서 어느 쪽인지 모른 채 명령이 성공한다. 경로 자체가 문제인 상황(kubectl만 끊기는데 VIP는 살아 있음 = 터널 끊김)에서는 먼저 `kubectl config current-context`로 어느 경로인지 확인한다.
 

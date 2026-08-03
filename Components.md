@@ -4,7 +4,7 @@
 |---|---|---|
 | **컴포넌트** | metrics-server / nfs-subdir-external-provisioner / MetalLB / ingress-nginx / kube-prometheus-stack (5종) | 클러스터 안에서 도는 Helm 배포물. `install.sh` + `values.yaml` 폴더 컨벤션이 적용되는 유일한 범주 |
 | **노드 프로비저닝** | `node-management/` | PVE 호스트에서 root로 도는 bash 3종. 저장소 사본 ↔ `pve:~/k8s-ops/node-management/` 실행 사본을 수동 동기화 |
-| **클러스터 외 운영도구** | `pve-watchdog/` | 상시 가동 맥의 Docker에서 도는 compose 서비스. 클러스터 자원이 아니라 `kubectl get pods -A`에 보이지 않는다 |
+| **클러스터 외 운영도구** | `pve-watchdog/` | 상시 가동 맥 `nkmini`(= 저장소가 놓인 로컬 맥)의 Docker에서 도는 compose 서비스. 클러스터 자원이 아니라 `kubectl get pods -A`에 보이지 않는다 |
 
 각 페이지는 "역할 / 의존 / 한계 / 연결된 런북" 골격으로 짧게 정리하고, 설치·검증의 권위 있는 사본은 저장소 폴더의 `README.md`다.
 
@@ -35,7 +35,7 @@ Helm으로 클러스터 안에 배포한 5종. `#`는 도입 순서이고, 2번(
 
 | 도구 | 역할 | 구동 위치 |
 |---|---|---|
-| [pve-watchdog](Components-PVE-Watchdog) | Proxmox 호스트(pve) 자가복구 워치독 — 무응답 20분이면 Tapo 스마트플러그로 power cycle + WoL. | 상시 가동 맥의 Docker (Proxmox 클러스터와 독립) |
+| [pve-watchdog](Components-PVE-Watchdog) | Proxmox 호스트(pve) 자가복구 워치독 — 무응답 20분이면 Tapo 스마트플러그로 power cycle + WoL. | 맥 `nkmini`(192.168.1.7)의 Docker — 저장소가 놓인 로컬 맥이자 Proxmox 클러스터와 독립 |
 
 새 컴포넌트를 추가하는 절차는 [새 컴포넌트 도입](Getting-Started-Adding-A-Component), 깊은 컨벤션은 [컴포넌트 추가 컨벤션](Developer-Contributing) 참고 — 그 컨벤션은 위 세 범주 중 **컴포넌트**에만 적용된다.
 
