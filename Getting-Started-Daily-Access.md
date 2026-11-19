@@ -10,9 +10,16 @@
 
 요점: kubectl은 로컬, talosctl/qm은 PVE — 로컬에서 talosctl을 쓰고 싶으면 `scp pve:~/talos-cluster/_out/talosconfig ~/.talos/config` 후 `--talosconfig` 생략 가능.
 
-**kubectl context는 `admin@talos-homelab` 하나다** — `https://192.168.2.100:6443`, cp VIP 직접. 예전에 있던 `talos-tunnel`(`localhost:16443`, nkmini 경유 SSH 터널) context는 2026-11-19 제거했다. nkmini 자신에서는 자기에게 SSH 해 VIP로 나가는 우회일 뿐이었고, 상시 기동 장치가 없어 조용히 끊겨 있었다.
+**kubectl context가 둘이다.** 같은 클러스터로 가는 경로가 두 개다:
 
-어떤 GUI 앱에서만 VIP 접속이 `no route to host`로 막히면 macOS 15의 "로컬 네트워크" 권한(시스템 설정 → 개인정보 보호 및 보안 → 로컬 네트워크)을 먼저 확인한다. SSH 세션과 Terminal.app에서는 직접 접속이 실측으로 동작한다.
+| context | 서버 | 경로 |
+|---|---|---|
+| `admin@talos-homelab` | `https://192.168.2.100:6443` | cp VIP 직접 |
+| **`talos-tunnel`** (기본) | `https://localhost:16443` | 로컬 맥 `nkmini`(192.168.1.7)의 `kube-tunnel` socat 컨테이너 → VIP |
+
+**왜 터널이 기본인가.** macOS 15 "로컬 네트워크" 보호는 kubectl을 **실행한 앱**의 권한으로 LAN 접속을 판정한다(Apple TN3179 — Terminal/SSH에서 직접 돌린 CLI는 면제, GUI 앱이나 launchd agent가 띄우면 그 권한을 따름). 권한 없는 앱에서는 VIP 직접 접속이 막히므로, LAN 구간을 Docker Desktop에 맡기고 kubectl은 localhost에만 붙게 한다. 정의는 저장소의 [`kube-tunnel/`](https://github.com/nineking424/k8s-ops/tree/main/kube-tunnel).
+
+**터널이 죽으면** 기본 `kubectl`이 `localhost:16443 connection refused`로 실패한다 — `docker ps --filter name=kube-tunnel`(healthy 여야 함)을 먼저 본다. Docker Desktop 자체가 멈췄으면 비상용으로 `ssh -fN -L 16443:192.168.2.100:6443 nineking@192.168.1.7`(비영속)을 쓴다.
 
 **호스트 배치.** VM 6대 중 `talos-cp-01`(VMID 106)만 `pve-main`에서 구동되고, 나머지 5대(107·108·111·112·113)는 `pve`(192.168.1.3)에서 구동된다 — cp를 두 호스트로 나눈 배치라 단일 호스트 장애에도 etcd 멤버 1/3이 생존한다(쿼럼·VIP는 잃지만 복구가 용이 — 2026-05-24 pve 전신 프리즈 사고에서 실증됐고, 이후로도 의도적으로 유지). `talosctl`은 노드 IP로 네트워크 접근하므로 VM이 어느 호스트에 있든 `ssh pve`에서 그대로 쓴다.
 
