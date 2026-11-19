@@ -10,14 +10,9 @@
 
 요점: kubectl은 로컬, talosctl/qm은 PVE — 로컬에서 talosctl을 쓰고 싶으면 `scp pve:~/talos-cluster/_out/talosconfig ~/.talos/config` 후 `--talosconfig` 생략 가능.
 
-**kubectl context가 둘이다.** 같은 클러스터로 가는 경로가 두 개다:
+**kubectl context는 `admin@talos-homelab` 하나다** — `https://192.168.2.100:6443`, cp VIP 직접. 예전에 있던 `talos-tunnel`(`localhost:16443`, nkmini 경유 SSH 터널) context는 2026-11-19 제거했다. nkmini 자신에서는 자기에게 SSH 해 VIP로 나가는 우회일 뿐이었고, 상시 기동 장치가 없어 조용히 끊겨 있었다.
 
-| context | 서버 | 경로 |
-|---|---|---|
-| `admin@talos-homelab` | `https://192.168.2.100:6443` | cp VIP 직접 |
-| **`talos-tunnel`** (현재 활성) | `https://localhost:16443` | 로컬 맥 `nkmini`(192.168.1.7)에서 상시 유지되는 SSH 터널 — `ssh -L 16443:192.168.2.100:6443` |
-
-LAN 안에서는 둘 다 동작해서 어느 쪽인지 모른 채 명령이 성공한다. 경로 자체가 문제인 상황(kubectl만 끊기는데 VIP는 살아 있음 = 터널 끊김)에서는 먼저 `kubectl config current-context`로 어느 경로인지 확인한다.
+어떤 GUI 앱에서만 VIP 접속이 `no route to host`로 막히면 macOS 15의 "로컬 네트워크" 권한(시스템 설정 → 개인정보 보호 및 보안 → 로컬 네트워크)을 먼저 확인한다. SSH 세션과 Terminal.app에서는 직접 접속이 실측으로 동작한다.
 
 **호스트 배치.** VM 6대 중 `talos-cp-01`(VMID 106)만 `pve-main`에서 구동되고, 나머지 5대(107·108·111·112·113)는 `pve`(192.168.1.3)에서 구동된다 — cp를 두 호스트로 나눈 배치라 단일 호스트 장애에도 etcd 멤버 1/3이 생존한다(쿼럼·VIP는 잃지만 복구가 용이 — 2026-05-24 pve 전신 프리즈 사고에서 실증됐고, 이후로도 의도적으로 유지). `talosctl`은 노드 IP로 네트워크 접근하므로 VM이 어느 호스트에 있든 `ssh pve`에서 그대로 쓴다.
 
